@@ -342,6 +342,24 @@
     .pill-leave  { background-color: #d1fae5; border-color: #6ee7b7; color: #047857; }
     .pill-off    { background-color: #f1f5f9; border-color: #cbd5e1; color: #475569; }
     .pill-work   { background-color: #ccfbf1; border-color: #5eead4; color: #0f766e; }
+  
+    /* 교대표 빈칸·조 라벨 시인성 */
+    #roster-calendar .roster-empty-cell {
+      background: rgba(148, 163, 184, 0.16) !important;
+      min-height: 32px;
+      border-radius: 8px;
+    }
+    body.theme-dark #roster-calendar .roster-empty-cell {
+      background: rgba(255, 255, 255, 0.06) !important;
+    }
+    #roster-calendar .roster-team-lab {
+      font-weight: 800 !important;
+      color: #475569 !important;
+    }
+    body.theme-dark #roster-calendar .roster-team-lab {
+      color: #cbd5e1 !important;
+    }
+
   </style>
 </head>
 <body class="theme-light">
@@ -370,7 +388,7 @@
          ========================================================= -->
     <main id="view-home" class="tab-view px-3.5 pt-3 space-y-3">
       <!-- 3. 실시간 출퇴근 타이머 -->
-      <section class="card-premium p-3.5">
+      <section class="card-premium p-3.5 hidden" id="clock-panel" style="display:none!important">
         <div class="flex items-start justify-between gap-2 mb-2.5">
           <div>
             <div id="clock-status" class="text-xs font-extrabold text-emerald-600">● 실시간 출퇴근 대기중</div>
@@ -557,87 +575,37 @@
         </div>
       </section>
 
-      <!-- 5. 월간 6단 항목별 합계 현황 -->
-      <section class="card-premium p-3.5">
-        <div class="flex items-center justify-between text-xs font-extrabold text-slate-600 mb-2.5">
-          <span>📊 월간 6단 항목별 합계 현황</span>
-          <span id="fixed-pay-label" class="text-[11px] font-bold text-slate-500 tabular-nums">고정급 0원</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2 tabular-nums">
-          <div class="bg-[#c8dcec] border border-[#a8c8e0] rounded-xl p-2.5">
-            <div class="flex justify-between text-[10.5px] summary-card-label"><span>1. 조출·잔업 연장</span><span class="text-blue-700 summary-card-accent-blue font-extrabold">1.5x</span></div>
-            <div class="flex justify-between items-baseline mt-1.5 gap-1">
-              <strong id="st-ext-h" class="text-xs summary-card-val truncate">0h (조0+잔0)</strong>
-              <span id="st-ext-p" class="text-xs font-extrabold text-blue-700 summary-card-accent-blue shrink-0">0원</span>
-            </div>
-          </div>
-          <div class="bg-[#d4d0e8] border border-[#b8b0d8] rounded-xl p-2.5">
-            <div class="flex justify-between text-[10.5px] summary-card-label"><span>2. 심야수당 (22~06)</span><span class="text-indigo-700 summary-card-accent-indigo font-extrabold">0.5x</span></div>
-            <div class="flex justify-between items-baseline mt-1.5 gap-1">
-              <strong id="st-ngt-h" class="text-xs summary-card-val">0h</strong>
-              <span id="st-ngt-p" class="text-xs font-extrabold text-indigo-700 summary-card-accent-indigo">0원</span>
-            </div>
-          </div>
-          <div class="bg-[#ecc8d0] border border-[#e0a8b4] rounded-xl p-2.5">
-            <div class="flex justify-between text-[10.5px] summary-card-label"><span>3. 휴일특근 (휴근·휴연)</span><span class="text-rose-700 summary-card-accent-rose font-extrabold">1.5x</span></div>
-            <div class="flex justify-between items-baseline mt-1.5 gap-1">
-              <strong id="st-hol-h" class="text-xs summary-card-val">0h</strong>
-              <span id="st-hol-p" class="text-xs font-extrabold text-rose-700 summary-card-accent-rose">0원</span>
-            </div>
-          </div>
-          <div class="bg-[#c4e4d4] border border-[#a0d0b8] rounded-xl p-2.5">
-            <div class="flex justify-between text-[10.5px] summary-card-label"><span>4. 특별근로</span><span class="text-emerald-700 summary-card-accent-emerald font-extrabold">올림</span></div>
-            <div class="flex justify-between items-baseline mt-1.5 gap-1">
-              <strong id="st-spc-h" class="text-xs summary-card-val">0h</strong>
-              <span id="st-spc-p" class="text-xs font-extrabold text-emerald-700 summary-card-accent-emerald">0원</span>
-            </div>
-          </div>
-          <div class="bg-[#dce2ea] border border-[#bcc6d4] rounded-xl p-2.5">
-            <div class="flex justify-between text-[10.5px] summary-card-label"><span>5. 고정급여</span><span class="summary-card-accent-slate font-extrabold">기본+상여+직책</span></div>
-            <div class="flex justify-between items-baseline mt-1.5 gap-1">
-              <strong id="st-base-h" class="text-xs summary-card-val">정상 0h</strong>
-              <span id="st-base-p" class="text-xs summary-card-val">0원</span>
-            </div>
-          </div>
-          <div class="bg-[#f0e4c0] border border-[#e0d0a0] rounded-xl p-2.5">
-            <div class="flex justify-between text-[10.5px] font-bold text-amber-800 summary-card-accent-amber"><span>6. 상품권 (직접추가)</span><span>과세포함</span></div>
-            <div class="flex justify-between items-baseline mt-1.5 gap-1">
-              <strong id="st-vch-c" class="text-xs summary-card-val">0장</strong>
-              <span id="st-vch-p" class="text-xs font-extrabold text-amber-700 summary-card-accent-amber">0원</span>
-            </div>
-          </div>
-        </div>
-      </section>
+
 
       <!-- 6. 일자별 근무 통합 달력 (교대표 내 조 연동) -->
       <section class="card-premium p-3.5">
         <div class="flex items-center justify-between text-xs font-extrabold text-slate-600 mb-2">
-          <span>📅 일자별 근무 달력 (<span id="home-cal-team-label">3조</span> 연동 · 터치 선택)</span>
+          <span>📅 일자별 근무 달력 (<span id="home-cal-team-label">3조</span> 연동 · 길게 수정)</span>
           <span class="text-[11px] font-bold">
             <span class="text-emerald-600">● 오늘</span>
             <span class="text-blue-600 ml-1.5">● 선택</span>
           </span>
         </div>
-        <!-- 근무시간 한도 · 특별근로 현황 (1주 60h / 2주 109h / 일반 54h 기준) -->
+        <!-- 근무시간 한도 현황 (1주 60h / 2주 109h / 일반 54h 기준) -->
         <div id="work-limit-panel" class="rounded-2xl border border-slate-300/60 bg-slate-100/80 p-3 mb-3">
-          <div class="text-xs font-black text-slate-800 mb-2">⏱ 근무시간 한도 · 특별근로</div>
+          <div class="text-xs font-black text-slate-800 mb-2">⏱ 근무시간 한도</div>
           <div class="grid grid-cols-2 gap-2 mb-2 tabular-nums">
             <div id="wl-card-1w" class="rounded-xl border border-slate-300/60 bg-white/80 px-3 py-2">
-              <div id="wl-1w-label" class="text-[10px] font-bold text-slate-500">1주 (한도 60h)</div>
+              <div id="wl-1w-label" class="text-[10px] font-bold text-slate-500">1주</div>
               <div class="mt-0.5 flex items-baseline gap-1.5">
                 <strong id="wl-1w-used" class="text-sm font-black text-slate-900">0h</strong>
                 <span id="wl-1w-rem" class="text-[11px] font-bold text-slate-500">잔여 60h</span>
               </div>
             </div>
             <div id="wl-card-2w" class="rounded-xl border border-slate-300/60 bg-white/80 px-3 py-2">
-              <div id="wl-2w-label" class="text-[10px] font-bold text-slate-500">1주+2주 (한도 109h)</div>
+              <div id="wl-2w-label" class="text-[10px] font-bold text-slate-500">2주합</div>
               <div class="mt-0.5 flex items-baseline gap-1.5">
                 <strong id="wl-2w-used" class="text-sm font-black text-slate-900">0h</strong>
                 <span id="wl-2w-rem" class="text-[11px] font-bold text-slate-500">잔여 109h</span>
               </div>
             </div>
           </div>
-          <div id="wl-54-status" class="text-[11px] font-bold text-slate-600 leading-snug">이번주 일반 0h / 54h · 특별까지 일반 <strong>54h</strong> 남음</div>
+          <div id="wl-54-status" class="text-[11px] font-bold text-slate-600 leading-snug">이번주 일반 0h · 잔여 54h</div>
           <div class="text-[10.5px] font-semibold text-slate-400 mt-0.5">특별은 일반 54h 이후 입력</div>
         </div>
         <div id="day-list"></div>
@@ -720,6 +688,59 @@
           <span class="text-[10px] text-slate-400">명세서 요약</span>
         </div>
       </section>
+
+      <!-- 월간 6단 항목별 합계 현황 (명세서: 세전 총급여 아래) -->
+      <section class="card-premium p-3.5">
+        <div class="flex items-center justify-between text-xs font-extrabold text-slate-600 mb-2.5">
+          <span>📊 월간 6단 항목별 합계 현황</span>
+          <span id="fixed-pay-label" class="text-[11px] font-bold text-slate-500 tabular-nums">고정급 0원</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 tabular-nums">
+          <div class="bg-[#c8dcec] border border-[#a8c8e0] rounded-xl p-2.5">
+            <div class="flex justify-between text-[10.5px] summary-card-label"><span>1. 조출·잔업 연장</span><span class="text-blue-700 summary-card-accent-blue font-extrabold">1.5x</span></div>
+            <div class="flex justify-between items-baseline mt-1.5 gap-1">
+              <strong id="st-ext-h" class="text-xs summary-card-val truncate">0h (조0+잔0)</strong>
+              <span id="st-ext-p" class="text-xs font-extrabold text-blue-700 summary-card-accent-blue shrink-0">0원</span>
+            </div>
+          </div>
+          <div class="bg-[#ecc8d0] border border-[#e0a8b4] rounded-xl p-2.5">
+            <div class="flex justify-between text-[10.5px] summary-card-label"><span>2. 휴일특근 (휴근·휴연)</span><span class="text-rose-700 summary-card-accent-rose font-extrabold">1.5x</span></div>
+            <div class="flex justify-between items-baseline mt-1.5 gap-1">
+              <strong id="st-hol-h" class="text-xs summary-card-val">0h</strong>
+              <span id="st-hol-p" class="text-xs font-extrabold text-rose-700 summary-card-accent-rose">0원</span>
+            </div>
+          </div>
+          <div class="bg-[#d4d0e8] border border-[#b8b0d8] rounded-xl p-2.5">
+            <div class="flex justify-between text-[10.5px] summary-card-label"><span>3. 심야수당 (22~06)</span><span class="text-indigo-700 summary-card-accent-indigo font-extrabold">0.5x</span></div>
+            <div class="flex justify-between items-baseline mt-1.5 gap-1">
+              <strong id="st-ngt-h" class="text-xs summary-card-val">0h</strong>
+              <span id="st-ngt-p" class="text-xs font-extrabold text-indigo-700 summary-card-accent-indigo">0원</span>
+            </div>
+          </div>
+          <div class="bg-[#c4e4d4] border border-[#a0d0b8] rounded-xl p-2.5">
+            <div class="flex justify-between text-[10.5px] summary-card-label"><span>4. 특별근로</span><span class="text-emerald-700 summary-card-accent-emerald font-extrabold">올림</span></div>
+            <div class="flex justify-between items-baseline mt-1.5 gap-1">
+              <strong id="st-spc-h" class="text-xs summary-card-val">0h</strong>
+              <span id="st-spc-p" class="text-xs font-extrabold text-emerald-700 summary-card-accent-emerald">0원</span>
+            </div>
+          </div>
+          <div class="bg-[#dce2ea] border border-[#bcc6d4] rounded-xl p-2.5">
+            <div class="flex justify-between text-[10.5px] summary-card-label"><span>5. 고정급여</span><span class="summary-card-accent-slate font-extrabold">기본+상여+직책</span></div>
+            <div class="flex justify-between items-baseline mt-1.5 gap-1">
+              <strong id="st-base-h" class="text-xs summary-card-val">정상 0h</strong>
+              <span id="st-base-p" class="text-xs summary-card-val">0원</span>
+            </div>
+          </div>
+          <div class="bg-[#f0e4c0] border border-[#e0d0a0] rounded-xl p-2.5">
+            <div class="flex justify-between text-[10.5px] font-bold text-amber-800 summary-card-accent-amber"><span>6. 상품권 (직접추가)</span><span>과세포함</span></div>
+            <div class="flex justify-between items-baseline mt-1.5 gap-1">
+              <strong id="st-vch-c" class="text-xs summary-card-val">0장</strong>
+              <span id="st-vch-p" class="text-xs font-extrabold text-amber-700 summary-card-accent-amber">0원</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
 
 
       <section class="card-premium p-4">
@@ -1042,70 +1063,135 @@
        모달 2: 상세 출퇴근 수정 모달
        ========================================================= -->
   <div id="edit-modal" onclick="if(event.target===this) closeModal('edit-modal')" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-50 hidden items-end justify-center">
-    <div class="bg-white w-full max-w-[480px] rounded-t-3xl p-5 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-2xl max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-        <strong id="modal-date-title" class="text-base font-black text-slate-900">상세 출퇴근 수정</strong>
+    <div class="bg-white w-full max-w-[480px] rounded-t-3xl p-4 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2.5 border-b border-slate-200">
+        <strong id="modal-date-title" class="text-sm font-black text-slate-900">날짜 근무 수정</strong>
         <button type="button" onclick="closeModal('edit-modal')" class="tap-btn bg-slate-100 text-slate-700 font-extrabold text-xs px-3 py-1.5 rounded-xl">✕ 닫기</button>
       </div>
-      <div class="grid grid-cols-2 gap-2.5 mt-3">
+
+      <!-- 시프트 원터치 (홈 5번과 동일 방식) -->
+      <div class="mt-3">
+        <div class="text-[11px] font-extrabold text-slate-600 mb-1.5">⚡ 시프트 선택 (터치 즉시 적용)</div>
+        <div class="grid grid-cols-3 gap-1.5 mb-1.5">
+          <button type="button" onclick="modalPickShift('주간 8h','07:00','15:30',8)" class="tap-btn rounded-xl py-2 px-1 bg-[#5ca9f8] text-white text-[11px] font-extrabold">주간 8h<span class="block text-[9px] opacity-90 font-bold">07:00~15:30</span></button>
+          <button type="button" onclick="modalPickShift('오후 8h','15:00','23:30',8)" class="tap-btn rounded-xl py-2 px-1 bg-[#f472b6] text-white text-[11px] font-extrabold">오후 8h<span class="block text-[9px] opacity-90 font-bold">15:00~23:30</span></button>
+          <button type="button" onclick="modalPickShift('야간 8h','23:00','07:30',8)" class="tap-btn rounded-xl py-2 px-1 bg-[#a69072] text-white text-[11px] font-extrabold">야간 8h<span class="block text-[9px] opacity-90 font-bold">23:00~07:30</span></button>
+          <button type="button" onclick="modalPickShift('주간특근 8h','07:00','15:30',0)" class="tap-btn rounded-xl py-2 px-1 bg-[#fecdd3] text-rose-800 text-[11px] font-extrabold">주간특근<span class="block text-[9px] opacity-90 font-bold">07:00~15:30</span></button>
+          <button type="button" onclick="modalPickShift('오후특근 8h','15:00','23:30',0)" class="tap-btn rounded-xl py-2 px-1 bg-[#fde68a] text-amber-900 text-[11px] font-extrabold">오후특근<span class="block text-[9px] opacity-90 font-bold">15:00~23:30</span></button>
+          <button type="button" onclick="modalPickShift('야간특근 8h','23:00','07:30',0)" class="tap-btn rounded-xl py-2 px-1 bg-[#e9d5ff] text-violet-900 text-[11px] font-extrabold">야간특근<span class="block text-[9px] opacity-90 font-bold">23:00~07:30</span></button>
+          <button type="button" onclick="modalPickShift('연차/대휴','-','-',8)" class="tap-btn rounded-xl py-2 px-1 bg-[#d1fae5] text-emerald-800 text-[11px] font-extrabold">연차/대휴<span class="block text-[9px] opacity-90 font-bold">유급휴무 8h</span></button>
+          <button type="button" onclick="modalPickShift('휴무','-','-',0)" class="tap-btn rounded-xl py-2 px-1 bg-[#18181b] text-rose-400 text-[11px] font-extrabold col-span-2">휴무<span class="block text-[9px] opacity-90 font-bold">0h 휴식일</span></button>
+        </div>
+        <!-- 숨김 select: 저장 로직 호환 -->
+        <select id="m-shift" onchange="onModalShiftChange()" class="hidden">
+          <option value="">미입력</option>
+          <option value="주간 8h">주간 8h</option>
+          <option value="오후 8h">오후 8h</option>
+          <option value="야간 8h">야간 8h</option>
+          <option value="주간특근 8h">주간특근 8h</option>
+          <option value="오후특근 8h">오후특근 8h</option>
+          <option value="야간특근 8h">야간특근 8h</option>
+          <option value="연차/대휴">연차/대휴</option>
+          <option value="휴무">휴무</option>
+          <option value="실근무">실근무</option>
+        </select>
+      </div>
+
+      <!-- 출퇴근 시각 (간단) -->
+      <div class="mt-2 grid grid-cols-3 gap-2">
         <label class="block">
-          <span class="block text-[11px] font-bold text-slate-600 mb-1">근무 구분</span>
-          <select id="m-shift" onchange="onModalShiftChange()" class="compact-input w-full border border-slate-300 rounded-xl px-2.5 py-2 bg-white font-bold">
-            <option value="">미입력</option>
-            <option value="주간 8h">주간 8h</option>
-            <option value="오후 8h">오후 8h</option>
-            <option value="야간 8h">야간 8h</option>
-            <option value="주간특근 8h">주간특근 8h</option>
-            <option value="오후특근 8h">오후특근 8h</option>
-            <option value="야간특근 8h">야간특근 8h</option>
-            <option value="연차/대휴">연차/대휴</option>
-            <option value="휴무">휴무</option>
-            <option value="실근무">실근무</option>
-          </select>
+          <span class="block text-[10px] font-bold text-slate-500 mb-0.5">출근</span>
+          <input type="text" id="m-start" oninput="onModalTimeInput()" placeholder="07:00" class="compact-input w-full border border-slate-300 rounded-xl px-2 py-2 text-sm font-bold tabular-nums" />
         </label>
         <label class="block">
-          <span class="block text-[11px] font-bold text-slate-600 mb-1">기본 시간 (h)</span>
-          <input type="number" step="0.5" min="0" id="m-base" class="compact-input w-full border border-slate-300 rounded-xl px-2.5 py-2 font-bold tabular-nums" />
+          <span class="block text-[10px] font-bold text-slate-500 mb-0.5">퇴근</span>
+          <input type="text" id="m-end" oninput="onModalTimeInput()" placeholder="15:30" class="compact-input w-full border border-slate-300 rounded-xl px-2 py-2 text-sm font-bold tabular-nums" />
         </label>
         <label class="block">
-          <span class="block text-[11px] font-bold text-slate-600 mb-1">출근 시각 (예: 07:00)</span>
-          <input type="text" id="m-start" oninput="onModalTimeInput()" placeholder="07:00" class="compact-input w-full border border-slate-300 rounded-xl px-2.5 py-2 font-bold tabular-nums" />
-        </label>
-        <label class="block">
-          <span class="block text-[11px] font-bold text-slate-600 mb-1">퇴근 시각 (예: 15:30)</span>
-          <input type="text" id="m-end" oninput="onModalTimeInput()" placeholder="15:30" class="compact-input w-full border border-slate-300 rounded-xl px-2.5 py-2 font-bold tabular-nums" />
-        </label>
-        <label class="block">
-          <span class="block text-[11px] font-bold text-slate-600 mb-1">조출 시간</span>
-          <input type="number" step="0.5" min="0" id="m-early" class="compact-input w-full border border-slate-300 rounded-xl px-2.5 py-2 font-bold tabular-nums" />
-        </label>
-        <label class="block">
-          <span class="block text-[11px] font-bold text-slate-600 mb-1">잔업 시간</span>
-          <input type="number" step="0.5" min="0" id="m-overtime" class="compact-input w-full border border-slate-300 rounded-xl px-2.5 py-2 font-bold tabular-nums" />
-        </label>
-        <label class="block">
-          <span class="block text-[11px] font-bold text-slate-600 mb-1">야간 시간</span>
-          <input type="number" step="0.5" min="0" id="m-night" class="compact-input w-full border border-slate-300 rounded-xl px-2.5 py-2 font-bold tabular-nums" />
-        </label>
-        <label class="block">
-          <span class="block text-[11px] font-bold text-slate-600 mb-1">휴일·특근 시간</span>
-          <input type="number" step="0.5" min="0" id="m-holiday" class="compact-input w-full border border-slate-300 rounded-xl px-2.5 py-2 font-bold tabular-nums" />
-        </label>
-        <label class="block">
-          <span class="block text-[11px] font-bold text-slate-600 mb-1">특별근로 시간</span>
-          <input type="number" step="0.5" min="0" id="m-special" class="compact-input w-full border border-slate-300 rounded-xl px-2.5 py-2 font-bold tabular-nums" />
-        </label>
-        <label class="block">
-          <span class="block text-[11px] font-bold text-slate-600 mb-1">상품권 (원)</span>
-          <input type="number" step="50000" min="0" id="m-voucher" class="compact-input w-full border border-slate-300 rounded-xl px-2.5 py-2 font-bold tabular-nums" />
+          <span class="block text-[10px] font-bold text-slate-500 mb-0.5">기본 h</span>
+          <input type="number" step="0.5" min="0" id="m-base" class="compact-input w-full border border-slate-300 rounded-xl px-2 py-2 text-sm font-bold tabular-nums" />
         </label>
       </div>
-      <label class="block mt-2.5">
-        <span class="block text-[11px] font-bold text-slate-600 mb-1">비고</span>
-        <input type="text" id="m-note" class="compact-input w-full border border-slate-300 rounded-xl px-2.5 py-2 font-medium" placeholder="메모를 입력하세요" />
-      </label>
+
+      <!-- 추가 수당: 홈 5번과 같은 +/- 방식 -->
+      <div class="mt-3 space-y-1.5">
+        <div class="text-[11px] font-extrabold text-slate-600">＋ 추가 수당 · 상품권</div>
+
+        <div class="flex items-center justify-between bg-pink-50 border border-pink-200 rounded-xl px-3 py-2">
+          <div class="text-xs font-extrabold text-pink-900">1. 조출 <span id="m-early-label" class="tabular-nums text-pink-600 ml-1">0h</span></div>
+          <div class="flex gap-1 items-center">
+            <button type="button" onclick="modalAdj('early',1)" class="tap-btn bg-pink-500 text-white rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold">+1h</button>
+            <button type="button" onclick="modalAdj('early',0.5)" class="tap-btn bg-pink-100 text-pink-800 rounded-lg px-2 py-1.5 text-[11px] font-extrabold">+30m</button>
+            <button type="button" onclick="modalAdj('early',-0.5)" class="tap-btn bg-white border border-pink-300 text-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-extrabold">-30m</button>
+          </div>
+          <input type="hidden" id="m-early" value="0" />
+        </div>
+
+        <div class="flex items-center justify-between bg-sky-50 border border-sky-200 rounded-xl px-3 py-2">
+          <div class="text-xs font-extrabold text-sky-900">2. 잔업 <span id="m-overtime-label" class="tabular-nums text-sky-600 ml-1">0h</span></div>
+          <div class="flex gap-1 items-center">
+            <button type="button" onclick="modalAdj('overtime',1)" class="tap-btn bg-sky-500 text-white rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold">+1h</button>
+            <button type="button" onclick="modalAdj('overtime',0.5)" class="tap-btn bg-sky-100 text-sky-800 rounded-lg px-2 py-1.5 text-[11px] font-extrabold">+30m</button>
+            <button type="button" onclick="modalAdj('overtime',-0.5)" class="tap-btn bg-white border border-sky-300 text-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-extrabold">-30m</button>
+          </div>
+          <input type="hidden" id="m-overtime" value="0" />
+        </div>
+
+        <div class="flex items-center justify-between bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2">
+          <div class="text-xs font-extrabold text-indigo-900">심야 <span id="m-night-label" class="tabular-nums text-indigo-600 ml-1">0h</span></div>
+          <div class="flex gap-1 items-center">
+            <button type="button" onclick="modalAdj('night',1)" class="tap-btn bg-indigo-500 text-white rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold">+1h</button>
+            <button type="button" onclick="modalAdj('night',0.5)" class="tap-btn bg-indigo-100 text-indigo-800 rounded-lg px-2 py-1.5 text-[11px] font-extrabold">+30m</button>
+            <button type="button" onclick="modalAdj('night',-0.5)" class="tap-btn bg-white border border-indigo-300 text-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-extrabold">-30m</button>
+          </div>
+          <input type="hidden" id="m-night" value="0" />
+        </div>
+
+        <div class="flex items-center justify-between bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+          <div class="text-xs font-extrabold text-rose-900">휴일특근 <span id="m-holiday-label" class="tabular-nums text-rose-600 ml-1">0h</span></div>
+          <div class="flex gap-1 items-center">
+            <button type="button" onclick="modalAdj('holiday',1)" class="tap-btn bg-rose-500 text-white rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold">+1h</button>
+            <button type="button" onclick="modalAdj('holiday',0.5)" class="tap-btn bg-rose-100 text-rose-800 rounded-lg px-2 py-1.5 text-[11px] font-extrabold">+30m</button>
+            <button type="button" onclick="modalAdj('holiday',-0.5)" class="tap-btn bg-white border border-rose-300 text-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-extrabold">-30m</button>
+          </div>
+          <input type="hidden" id="m-holiday" value="0" />
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-extrabold text-emerald-900">3. 특별근로 <span id="m-special-label" class="tabular-nums text-emerald-600 ml-1">0h</span></div>
+            <div class="flex gap-1">
+              <button type="button" onclick="modalAdj('special',1)" class="tap-btn bg-emerald-500 text-white rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold">+1h</button>
+              <button type="button" onclick="modalAdj('special',0.5)" class="tap-btn bg-emerald-100 text-emerald-800 rounded-lg px-2 py-1.5 text-[11px] font-extrabold">+30m</button>
+              <button type="button" onclick="modalAdj('special',-0.5)" class="tap-btn bg-white border border-emerald-300 text-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-extrabold">-30m</button>
+            </div>
+            <input type="hidden" id="m-special" value="0" />
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="modalPickShift('주간특근 8h','07:00','15:30',0); modalSet('special',8); modalSet('holiday',0);" class="tap-btn py-1.5 rounded-lg bg-[#22c55e] text-white text-[10px] font-extrabold">특+별1 주간</button>
+            <button type="button" onclick="modalPickShift('오후특근 8h','15:00','23:30',0); modalSet('special',8); modalSet('holiday',0);" class="tap-btn py-1.5 rounded-lg bg-[#22c55e] text-white text-[10px] font-extrabold">특+별2 오후</button>
+            <button type="button" onclick="modalPickShift('야간특근 8h','23:00','07:30',0); modalSet('special',8); modalSet('holiday',0);" class="tap-btn py-1.5 rounded-lg bg-[#22c55e] text-white text-[10px] font-extrabold">특+별3 야간</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+          <div class="text-xs font-extrabold text-amber-950">4. 상품권 <span id="m-voucher-label" class="tabular-nums text-amber-700 ml-1">0원</span></div>
+          <div class="flex gap-1">
+            <button type="button" onclick="modalAdjVoucher(50000)" class="tap-btn bg-amber-500 text-white rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold">+5만</button>
+            <button type="button" onclick="modalAdjVoucher(100000)" class="tap-btn bg-amber-100 text-amber-900 rounded-lg px-2 py-1.5 text-[11px] font-extrabold">+10만</button>
+            <button type="button" onclick="modalAdjVoucher(-50000)" class="tap-btn bg-white border border-amber-300 text-amber-800 rounded-lg px-2 py-1.5 text-[11px] font-extrabold">-5만</button>
+          </div>
+          <input type="hidden" id="m-voucher" value="0" />
+        </div>
+
+        <label class="block">
+          <span class="block text-[10px] font-bold text-slate-500 mb-0.5">메모</span>
+          <input type="text" id="m-note" placeholder="메모 (선택)" class="compact-input w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm font-bold" />
+        </label>
+      </div>
+
       <div class="grid grid-cols-3 gap-2 mt-4">
-        <button type="button" onclick="deleteModalDay()" class="tap-btn col-span-1 bg-rose-600 text-white font-extrabold text-xs py-3 rounded-xl">🗑 삭제</button>
+        <button type="button" onclick="deleteModalDay()" class="tap-btn bg-slate-100 text-slate-700 font-extrabold text-xs py-3 rounded-xl">🗑 삭제</button>
         <button type="button" onclick="saveModalDay()" class="tap-btn col-span-2 bg-emerald-600 text-white font-extrabold text-xs py-3 rounded-xl">✅ 수정 저장</button>
       </div>
     </div>
@@ -2429,6 +2515,56 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+
+    function modalSyncLabels() {
+      const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      const num = (id) => Math.max(0, parseFloat((document.getElementById(id) || {}).value) || 0);
+      set('m-early-label', num('m-early') + 'h');
+      set('m-overtime-label', num('m-overtime') + 'h');
+      set('m-night-label', num('m-night') + 'h');
+      set('m-holiday-label', num('m-holiday') + 'h');
+      set('m-special-label', num('m-special') + 'h');
+      const v = Math.max(0, parseInt((document.getElementById('m-voucher') || {}).value, 10) || 0);
+      set('m-voucher-label', v.toLocaleString('ko-KR') + '원');
+    }
+
+    function modalSet(field, val) {
+      const el = document.getElementById('m-' + field);
+      if (!el) return;
+      el.value = Math.max(0, val);
+      modalSyncLabels();
+    }
+
+    function modalAdj(field, delta) {
+      const el = document.getElementById('m-' + field);
+      if (!el) return;
+      const cur = parseFloat(el.value) || 0;
+      el.value = Math.max(0, Math.round((cur + delta) * 10) / 10);
+      modalSyncLabels();
+    }
+
+    function modalAdjVoucher(delta) {
+      const el = document.getElementById('m-voucher');
+      if (!el) return;
+      const cur = parseInt(el.value, 10) || 0;
+      el.value = Math.max(0, cur + delta);
+      modalSyncLabels();
+    }
+
+    function modalPickShift(shift, start, end, baseH) {
+      const s = document.getElementById('m-shift');
+      if (s) s.value = shift;
+      const st = document.getElementById('m-start');
+      const en = document.getElementById('m-end');
+      const bs = document.getElementById('m-base');
+      if (st) st.value = (start === '-') ? '' : start;
+      if (en) en.value = (end === '-') ? '' : end;
+      if (bs) bs.value = baseH;
+      if (typeof onModalShiftChange === 'function') onModalShiftChange();
+      if (typeof onModalTimeInput === 'function') onModalTimeInput();
+      modalSyncLabels();
+    }
+
     function openEditModal(dateStr) {
       modalDate = dateStr;
       selectedDate = dateStr;
@@ -2445,6 +2581,7 @@
       document.getElementById('m-special').value = r.special || 0;
       document.getElementById('m-voucher').value = r.voucher || 0;
       document.getElementById('m-note').value = r.note || '';
+      modalSyncLabels();
       openModal('edit-modal');
     }
 
@@ -3585,6 +3722,43 @@
       renderAll();
     }
 
+
+    function openEditFromHomeCal(dateStr) {
+      if (typeof selectDateFromHomeCal === 'function') selectDateFromHomeCal(dateStr);
+      if (typeof openEditModal === 'function') {
+        setTimeout(function () {
+          try { openEditModal(dateStr); } catch (e) {}
+          if (typeof modalSyncLabels === 'function') modalSyncLabels();
+        }, 30);
+      }
+    }
+
+    function bindHomeCalLongPress(root) {
+      var box = root || document.getElementById('day-list');
+      if (!box) return;
+      box.querySelectorAll('[data-cal-date]').forEach(function (cell) {
+        if (cell.__lpBound) return;
+        cell.__lpBound = true;
+        var timer = null;
+        var start = function () {
+          var ds = cell.getAttribute('data-cal-date');
+          timer = setTimeout(function () {
+            timer = null;
+            openEditFromHomeCal(ds);
+            if (navigator.vibrate) { try { navigator.vibrate(12); } catch (err) {} }
+          }, 480);
+        };
+        var cancel = function () { if (timer) { clearTimeout(timer); timer = null; } };
+        cell.addEventListener('touchstart', start, { passive: true });
+        cell.addEventListener('mousedown', start);
+        cell.addEventListener('touchmove', cancel, { passive: true });
+        cell.addEventListener('touchend', cancel);
+        cell.addEventListener('touchcancel', cancel);
+        cell.addEventListener('mouseup', cancel);
+        cell.addEventListener('mouseleave', cancel);
+      });
+    }
+
     function applyMyTeamMonthToRecords() {
       const y = homeCalYear || Number((selectedDate || getTodayStr()).slice(0, 4));
       const mapShift = {
@@ -3718,8 +3892,8 @@
       const c2 = document.getElementById('wl-card-2w');
       const s54 = document.getElementById('wl-54-status');
 
-      if (l1) l1.textContent = '1주 ' + (weekIdxInBlock + 1) + '주차 (' + w1Range + ' · 60h)';
-      if (l2) l2.textContent = '1+2주 합산 (' + w2Range + ' · 109h)';
+      if (l1) l1.textContent = '1주 (' + w1Range + ')';
+      if (l2) l2.textContent = '2주합 (' + w2Range + ')';
 
       if (u1) { u1.textContent = fmtHShort(w1Total); u1.style.color = over1 > 0 ? '#e11d48' : ''; }
       if (r1) {
@@ -3736,11 +3910,16 @@
       if (c2) c2.style.borderColor = over2 > 0 ? '#e11d48' : '';
 
       if (s54) {
-        const hint = '※ 같은 블록에서 1주(60h)와 2주합(109h)을 함께 계산 · 14일마다 다음 블록으로 반복';
-        if (rem54 <= 0) {
-          s54.innerHTML = '이번주(' + w1Range + ') 일반 ' + fmtHShort(w1Normal) + ' / 54h · <strong style="color:#22c55e;">특별근로 입력 가능</strong><br><span style="font-size:9px;opacity:.85;">' + hint + '</span>';
+        if (over1 > 0 || over2 > 0) {
+          var parts = [];
+          if (over1 > 0) parts.push('1주 초과 +' + fmtHShort(over1));
+          if (over2 > 0) parts.push('2주합 초과 +' + fmtHShort(over2));
+          s54.innerHTML = '<span style="color:#e11d48;font-weight:800;">' + parts.join(' · ') + '</span>'
+            + (rem54 <= 0 ? ' · <span style="color:#16a34a;">특별 가능</span>' : ' · 특별잔여 ' + fmtHShort(rem54));
+        } else if (rem54 <= 0) {
+          s54.innerHTML = w1Range + ' · 일반 ' + fmtHShort(w1Normal) + 'h · <span style="color:#16a34a;font-weight:800;">특별 가능</span>';
         } else {
-          s54.innerHTML = '이번주(' + w1Range + ') 일반 ' + fmtHShort(w1Normal) + ' / 54h · 특별까지 일반 <strong>' + fmtHShort(rem54) + '</strong> 남음<br><span style="font-size:9px;opacity:.85;">' + hint + '</span>';
+          s54.innerHTML = w1Range + ' · 일반 ' + fmtHShort(w1Normal) + 'h · 잔여 ' + fmtHShort(rem54) + 'h';
         }
       }
     }
@@ -3855,7 +4034,7 @@ function renderHomeUnifiedCalendar(todayStr) {
         }
 
         cells += `
-          <div onclick="selectDateFromHomeCal('${dateStr}')" class="tap-btn rounded-xl p-1 flex flex-col items-center justify-start min-h-[68px] cursor-pointer ${cellRing}">
+          <div data-cal-date="${dateStr}" onclick="selectDateFromHomeCal('${dateStr}')" class="tap-btn rounded-xl p-1 flex flex-col items-center justify-start min-h-[68px] cursor-pointer ${cellRing}">
             <div class="text-[11px] font-extrabold mb-0.5 tabular-nums ${numColor}">${d}</div>
             ${isHol && getKrHolidayName(dateStr) ? `<div class="text-[8px] font-extrabold text-rose-500 leading-none mb-0.5 truncate max-w-full px-0.5">${getKrHolidayName(dateStr)}</div>` : ''}
             ${pillHtml}
@@ -3884,6 +4063,7 @@ function renderHomeUnifiedCalendar(todayStr) {
         <div class="grid grid-cols-7 gap-0.5 mb-1">${dowHeader}</div>
         <div class="grid grid-cols-7 gap-1">${cells}</div>
       `;
+      if (typeof bindHomeCalLongPress === 'function') bindHomeCalLongPress(box);
     }
 
     function renderRosterCalendar() {
@@ -3903,23 +4083,35 @@ function renderHomeUnifiedCalendar(todayStr) {
 
       const lastDate = new Date(rosterYear, rosterMonth, 0).getDate();
       const todayStr = getTodayStr();
+      // 달력형: 일~토 순서 (일요일 시작), 빈 칸 패딩
+      const firstDow = new Date(rosterYear, rosterMonth - 1, 1).getDay(); // 0=일
       const days = [];
+      for (let i = 0; i < firstDow; i++) {
+        days.push({ day: 0, dateStr: '', dow: ['일','월','화','수','목','금','토'][i], isToday: false, empty: true });
+      }
       for (let d = 1; d <= lastDate; d++) {
         const dateStr = `${rosterYear}-${String(rosterMonth).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
         const dt = new Date(dateStr + 'T00:00:00');
         const dow = ['일','월','화','수','목','금','토'][dt.getDay()];
-        days.push({ day: d, dateStr, dow, isToday: dateStr === todayStr });
+        days.push({ day: d, dateStr, dow, isToday: dateStr === todayStr, empty: false });
+      }
+      while (days.length % 7 !== 0) {
+        const i = days.length % 7;
+        days.push({ day: 0, dateStr: '', dow: ['일','월','화','수','목','금','토'][i], isToday: false, empty: true });
       }
 
-      // 주 단위로 끊어서 표시 (가독성)
       let html = '';
       for (let i = 0; i < days.length; i += 7) {
         const week = days.slice(i, i + 7);
-        // 날짜 헤더
+        // 날짜 헤더 (일 월 화 수 목 금 토)
         html += `<div class="min-w-[320px]">
           <div class="grid grid-cols-[28px_repeat(7,1fr)] gap-0.5 mb-1">
             <div></div>
-            ${week.map(d => `
+            ${week.map(d => d.empty ? `
+              <div class="text-center text-[10px] font-extrabold rounded-md py-0.5" style="color:${(typeof appTheme!=='undefined'&&appTheme==='dark')?'#64748b':'#94a3b8'};">
+                <div>${d.dow}</div>
+                <div class="tabular-nums" style="opacity:.45">·</div>
+              </div>` : `
               <div class="text-center text-[10px] font-extrabold rounded-md py-0.5 ${d.isToday ? 'bg-emerald-500 text-white ring-2 ring-emerald-300 shadow-sm' : (isKrHoliday(d.dateStr)||d.dow==='일'?'text-rose-500':(d.dow==='토'?'text-sky-600':'text-slate-500'))}">
                 <div>${d.isToday ? '오늘' : d.dow}</div>
                 <div class="tabular-nums ${d.isToday ? 'font-black' : ''}">${d.day}</div>
@@ -3930,14 +4122,19 @@ function renderHomeUnifiedCalendar(todayStr) {
         for (const team of [0, 1, 2, 3, 4]) {
           const isMyTeam = team === myTeam;
           const dark = (typeof appTheme !== 'undefined' && appTheme === 'dark');
-          const rowBg = isMyTeam
-            ? (dark ? 'bg-white/10 ring-1 ring-pink-400/40' : 'bg-pink-50/90 ring-1 ring-pink-300/50')
-            : (dark ? 'bg-white/5' : 'bg-slate-100/70');
-          const teamClr = isMyTeam ? (dark ? 'text-pink-300' : 'text-pink-600') : (dark ? 'text-slate-400' : 'text-slate-500');
+          const rowBgStyle = isMyTeam
+            ? (dark ? 'background:rgba(244,114,182,0.12);box-shadow:inset 0 0 0 1px rgba(244,114,182,0.35);' : 'background:rgba(251,207,232,0.55);box-shadow:inset 0 0 0 1px rgba(244,114,182,0.35);')
+            : (dark ? 'background:rgba(255,255,255,0.04);' : 'background:rgba(226,232,240,0.45);');
+          const teamClrStyle = isMyTeam
+            ? (dark ? 'color:#f9a8d4;' : 'color:#be185d;')
+            : (dark ? 'color:#94a3b8;' : 'color:#475569;');
           const teamLabel = team === 0 ? '주간' : (team + '조');
-          html += `<div class="grid grid-cols-[28px_repeat(7,1fr)] gap-0.5 mb-0.5 ${rowBg} rounded-lg px-0.5 py-0.5">
-            <div class="flex items-center justify-center text-[9px] font-bold ${teamClr}">${teamLabel}</div>
+          html += `<div class="grid grid-cols-[28px_repeat(7,1fr)] gap-0.5 mb-0.5 rounded-lg px-0.5 py-0.5" style="${rowBgStyle}">
+            <div class="roster-team-lab flex items-center justify-center text-[10px] font-extrabold" style="${teamClrStyle}">${teamLabel}</div>
             ${week.map(d => {
+              if (d.empty || !d.dateStr) {
+                return `<div class="roster-empty-cell min-h-[32px] py-0.5 px-0.5 rounded-lg" style="background:${(typeof appTheme!=='undefined'&&appTheme==='dark')?'rgba(255,255,255,0.06)':'rgba(148,163,184,0.16)'};"></div>`;
+              }
               const shift = getTeamShift(team, d.dateStr);
               const pillStyle = shiftPillStyle(shift);
               const time = shiftTimeLabel(shift);
