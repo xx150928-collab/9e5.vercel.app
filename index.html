@@ -4060,7 +4060,7 @@ function renderHomeUnifiedCalendar(todayStr) {
               const ac = shiftColors[auxCode] || DEFAULT_SHIFT_COLORS[auxCode] || { bg: '#94a3b8', fg: '#fff' };
               const bg = ac.bg || '#94a3b8';
               const fg = ac.fg || '#fff';
-              return `<div class="mt-0.5 px-1 py-0.5 rounded-md text-[8px] font-extrabold leading-none tabular-nums inline-block" style="background:${bg};color:${fg};border:1px solid ${bg};box-shadow:inset 0 0 0 1px rgba(255,255,255,0.15);">2·${auxCode}</div>`;
+              return `<div class="mt-0.5 px-1 py-0.5 rounded-md text-[8px] font-extrabold leading-none tabular-nums inline-block" style="background:${bg};color:${fg};border:1px solid ${bg};box-shadow:inset 0 0 0 1px rgba(255,255,255,0.15);">${auxCode}</div>`;
             })()}
           </div>
         `;
