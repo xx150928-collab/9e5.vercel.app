@@ -4209,3 +4209,85 @@ function renderHomeUnifiedCalendar(todayStr) {
   </div>
 </body>
 </html>
+// @version 20261212-clear-feedback
+// 비우기 시 무엇을 지웠는지 토스트 + 달력에 "비움" 표시
+
+(function () {
+  function summarizeRec(r) {
+    if (!r) return '기록 없음';
+    var parts = [];
+    if (r.shift) parts.push(String(r.shift).replace(/\s*8h$/, ''));
+    if (r.start && r.start !== '-' && r.end && r.end !== '-') parts.push(r.start + '~' + r.end);
+    if (r.early) parts.push('조+' + r.early);
+    if (r.overtime) parts.push('잔+' + r.overtime);
+    if (r.night) parts.push('심+' + r.night);
+    if (r.holiday) parts.push('휴특+' + r.holiday);
+    if (r.special) parts.push('특별+' + r.special);
+    if (r.voucher) parts.push('상품권');
+    return parts.length ? parts.join(' · ') : '기록';
+  }
+  window.summarizeRec = summarizeRec;
+
+  window.clearedDayMarks = window.clearedDayMarks || {};
+  try {
+    var saved = JSON.parse(localStorage.getItem('payslip_cleared_marks') || '{}');
+    if (saved && typeof saved === 'object') window.clearedDayMarks = saved;
+  } catch (e) {}
+  function saveMarks() {
+    try { localStorage.setItem('payslip_cleared_marks', JSON.stringify(window.clearedDayMarks)); } catch (e) {}
+  }
+
+  var _clear = window.clearDay;
+  if (typeof _clear === 'function') {
+    window.clearDay = function () {
+      var ds = selectedDate;
+      var prev = records[ds];
+      var summary = summarizeRec(prev);
+      _clear.apply(this, arguments);
+      window.clearedDayMarks[ds] = summary;
+      saveMarks();
+      if (typeof showToast === 'function') showToast(ds + ' 비움 ← ' + summary);
+      if (typeof renderHomeUnifiedCalendar === 'function') {
+        try { renderHomeUnifiedCalendar(typeof getTodayStr === 'function' ? getTodayStr() : ''); } catch (e) {}
+      }
+    };
+  }
+
+  var _del = window.deleteModalDay;
+  if (typeof _del === 'function') {
+    window.deleteModalDay = function () {
+      var ds = modalDate;
+      var prev = records[ds];
+      var summary = summarizeRec(prev);
+      _del.apply(this, arguments);
+      window.clearedDayMarks[ds] = summary;
+      saveMarks();
+      if (typeof showToast === 'function') showToast(ds + ' 삭제 ← ' + summary);
+    };
+  }
+
+  var _home = window.renderHomeUnifiedCalendar;
+  if (typeof _home === 'function' && !_home.__clearMark) {
+    window.renderHomeUnifiedCalendar = function (todayStr) {
+      _home(todayStr);
+      setTimeout(function () {
+        var box = document.getElementById('day-list');
+        if (!box) return;
+        box.querySelectorAll('[data-cal-date]').forEach(function (cell) {
+          var ds = cell.getAttribute('data-cal-date');
+          if (!ds || !window.clearedDayMarks[ds]) return;
+          if (records[ds]) return;
+          if (cell.querySelector('.cleared-mark')) return;
+          var sp = document.createElement('span');
+          sp.className = 'cleared-mark text-[8px] font-extrabold text-rose-500';
+          sp.textContent = '비움';
+          sp.title = window.clearedDayMarks[ds];
+          cell.appendChild(sp);
+        });
+      }, 0);
+    };
+    window.renderHomeUnifiedCalendar.__clearMark = true;
+  }
+
+  if (typeof showToast === 'function') showToast('✅ 비우기 시 삭제 내용 표시');
+})();
